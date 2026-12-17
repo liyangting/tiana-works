@@ -77,8 +77,9 @@ const SCENE_HEIGHT = 940
 /** 演示统一按钮文案：点击只切换高亮，不再切换学习状态。 */
 const BUTTON_TEXT = '查看详情'
 
-/** 组件内置的两套主题，演示里可直接切换对比。 */
+/** 演示可选的三套内置主题，cream 为浅色方案。 */
 const THEMES: Array<{ id: KnowledgeGraphTheme; label: string }> = [
+  { id: 'cream', label: '奶杏冰蓝' },
   { id: 'graphite', label: '石墨灰' },
   { id: 'amber', label: '琥珀暖沙' },
 ]
@@ -142,7 +143,7 @@ const items = ref<Array<KnowledgeGraphItem>>(createItems())
 const focusId = ref('kp-composition')
 const activeId = ref('kp-composition')
 const scale = ref(0.8)
-const theme = ref<KnowledgeGraphTheme>('graphite')
+const theme = ref<KnowledgeGraphTheme>('cream')
 
 const activeTitle = computed(() => items.value.find((item) => item.id === activeId.value)?.title ?? '无')
 
@@ -222,6 +223,40 @@ onBeforeUnmount(() => {
   --demo-wash-2: rgb(190 110 60 / 8%);
   --demo-bar-hover-border: rgb(255 200 140 / 70%);
   --demo-bar-hover-bg: rgb(255 190 120 / 16%);
+}
+
+/* 奶杏冰蓝：浅色场景，卡片、节点与星球都使用 package 内的浅色资源。 */
+.playground[data-theme='cream'] {
+  --demo-bg: #fbf3e9;
+  --demo-wash-1: rgb(255 231 201 / 50%);
+  --demo-wash-2: rgb(214 232 250 / 45%);
+  --demo-bar-hover-border: rgb(58 36 18 / 28%);
+  --demo-bar-hover-bg: rgb(58 36 18 / 7%);
+
+  color: #3a2412;
+
+  .playground__tip {
+    color: rgb(58 36 18 / 62%);
+  }
+
+  .playground__actions button {
+    border-color: rgb(58 36 18 / 18%);
+    background: rgb(255 255 255 / 55%);
+    color: rgb(58 36 18 / 78%);
+  }
+
+  .playground__palettes button.is-active {
+    color: #2a1a0d;
+  }
+
+  .playground__orbit circle {
+    stroke: rgb(120 150 180 / 50%);
+  }
+
+  .playground__planet {
+    background-image: url('./assets/planet-cream.webp');
+    filter: drop-shadow(0 0 70px rgb(150 190 235 / 38%));
+  }
 }
 
 .playground__viewport {

@@ -1,5 +1,5 @@
 <template>
-  <main class="pf-home">
+  <main class="pf-home" :class="{ 'pf-intro': intro }">
     <svg class="pf-sprite" aria-hidden="true" width="0" height="0">
       <symbol
         id="pf-icon-mail"
@@ -38,67 +38,32 @@
           <div class="pf-hero__copy">
             <p class="pf-hero__signature">
               <span aria-hidden="true"></span>
-              {{ profile.name }}
+              {{ profile.name }} / Portfolio
             </p>
             <div class="pf-hero__identity">
-              <h1 class="pf-hero__name">{{ profile.displayName }}</h1>
+              <h1 class="pf-hero__name" :aria-label="profile.displayName">
+                <span
+                  v-for="(letter, index) in profile.displayName"
+                  :key="index"
+                  aria-hidden="true"
+                  :style="{ '--order': index }"
+                  >{{ letter }}</span
+                >
+              </h1>
               <span class="pf-hero__divider" aria-hidden="true"></span>
               <p class="pf-hero__role">{{ profile.role }}</p>
             </div>
             <p class="pf-hero__statement">{{ profile.statement }}</p>
-            <p class="pf-hero__subline">{{ profile.subline }}</p>
+            <p class="pf-hero__subline">
+              <span v-for="part in profile.subline.split(/(?<=、)/)" :key="part">{{ part }}</span>
+            </p>
+            <nav class="pf-page-actions" aria-label="快速浏览">
+              <RouterLink class="pf-textlink" to="/#pf-projects">查看作品 ↓</RouterLink
+              ><RouterLink class="pf-textlink" to="/about">了解我 ↗</RouterLink>
+            </nav>
           </div>
 
-          <section
-            class="pf-showcase"
-            aria-label="精选组件轮播"
-            @mouseenter="stopAutoPlay"
-            @mouseleave="startAutoPlay"
-          >
-            <!-- <div v-if="total" class="pf-showcase__head">
-              <RouterLink class="pf-showcase__link" to="/components">
-                全部组件
-                <span aria-hidden="true">→</span>
-              </RouterLink>
-            </div> -->
-
-            <Swiper
-              v-if="total >= 1"
-              v-bind="swiperParams"
-              class="pf-swiper"
-              wrapper-class="pf-swiper__wrapper"
-              slide-class="pf-carousel__card"
-              @init="handleSwiperInit"
-              @set-translate="handleSetTranslate"
-              @slide-change="handleSetTranslate"
-              @resize="handleSwiperResize"
-            >
-              <SwiperSlide
-                v-for="(entry, index) in featuredWorks"
-                :key="entry.name"
-                class="pf-carousel__card"
-                role="group"
-                :aria-roledescription="'slide'"
-                :aria-label="`${entry.name} ${entry.label}`"
-                :style="cardAccentStyle(entry)"
-                @click="handleCardClick(index)"
-              >
-                <template v-if="cardCover(entry)">
-                  <img :src="cardCover(entry)" :alt="entry.label" decoding="async" draggable="false" />
-                </template>
-                <template v-else>
-                  <span class="pf-carousel__placeholder" aria-hidden="true">
-                    <span class="pf-carousel__placeholder-tag">{{ entry.label }}</span>
-                  </span>
-                </template>
-
-                <span class="pf-carousel__mask">
-                  <strong>{{ entry.name }}</strong>
-                  <em>{{ entry.label }}</em>
-                </span>
-              </SwiperSlide>
-            </Swiper>
-          </section>
+          <FeaturedCarousel :intro="intro" />
         </div>
       </header>
     </div>
@@ -120,15 +85,16 @@
           <RouterLink
             v-for="project in featuredProjects"
             :key="project.slug"
-            class="pf-feature-project"
+            class="pf-feature-project pf-interactive"
+            data-cursor="查看 ↗"
             :to="{ path: '/projects', hash: `#${project.slug}` }"
+            @pointermove="trackHighlight"
           >
             <span class="pf-feature-project__meta"
-              >{{ project.category
-              }}{{ project.category === '个人项目' ? ` · ${project.audience}` : '' }} ·
+              >{{ project.category }}{{ project.category === '个人项目' ? ` · ${project.audience}` : '' }} ·
               {{ project.period }}</span
             >
-            <h3>{{ project.name }}</h3>
+            <h3 :data-work="'#' + project.slug">{{ project.name }}</h3>
             <p>{{ project.summary }}</p>
             <span class="pf-feature-project__more">
               查看案例
@@ -151,38 +117,7 @@
         </div>
 
         <div class="pf-component-grid pf-home__components">
-          <template v-for="entry in componentRegistry" :key="entry.name">
-            <RouterLink v-if="entry.status === '已发布'" class="pf-component-card" :to="entry.route">
-              <div class="pf-component-card__media">
-                <img v-if="cardCover(entry)" :src="cardCover(entry)" :alt="entry.label" loading="lazy" />
-                <span v-else class="pf-component-card__placeholder">{{ entry.label }}</span>
-                <span class="pf-component-card__status">{{ entry.status }}</span>
-              </div>
-              <div class="pf-component-card__body">
-                <p class="pf-component-card__meta">
-                  <span>{{ entry.category }}</span>
-                  <span>{{ entry.complexity }}</span>
-                </p>
-                <h3 class="pf-component-card__title">{{ entry.name }} · {{ entry.label }}</h3>
-                <p class="pf-component-card__desc">{{ entry.description }}</p>
-              </div>
-            </RouterLink>
-            <div v-else class="pf-component-card is-planned">
-              <div class="pf-component-card__media">
-                <img v-if="cardCover(entry)" :src="cardCover(entry)" :alt="entry.label" loading="lazy" />
-                <span v-else class="pf-component-card__placeholder">{{ entry.label }}</span>
-                <span class="pf-component-card__status">{{ entry.status }}</span>
-              </div>
-              <div class="pf-component-card__body">
-                <p class="pf-component-card__meta">
-                  <span>{{ entry.category }}</span>
-                  <span>{{ entry.complexity }}</span>
-                </p>
-                <h3 class="pf-component-card__title">{{ entry.name }} · {{ entry.label }}</h3>
-                <p class="pf-component-card__desc">{{ entry.description }}</p>
-              </div>
-            </div>
-          </template>
+          <ComponentCard v-for="entry in publishedComponents" :key="entry.name" :entry="entry" compact />
         </div>
       </section>
 
@@ -284,16 +219,25 @@
   </main>
 </template>
 
+<script lang="ts">
+let hasEntered = false
+function firstVisit() {
+  const first = !hasEntered
+  hasEntered = true
+  return first
+}
+</script>
 <script setup lang="ts">
-import { computed, ref, onMounted, onBeforeUnmount, nextTick, type CSSProperties } from 'vue'
-import { Swiper, SwiperSlide } from 'swiper/vue'
-import { Keyboard } from 'swiper/modules'
-import { componentRegistry, type ComponentEntry } from '../data/component-registry'
+import { trackHighlight } from '../utils/card-motion'
+import ComponentCard from '../components/ComponentCard.vue'
+import FeaturedCarousel from '../components/FeaturedCarousel.vue'
+import { publishedComponents } from '../data/component-registry'
 import { featuredProjects } from '../data/project-registry'
 import { ElMessage } from 'element-plus'
 import { aboutBlocks, profile, stackSummary, type ProfileLink } from '../data/site-data'
 import { copyText } from '../utils/clipboard'
-import 'swiper/css'
+
+const intro = firstVisit() && !location.hash
 
 async function copyLink(link: ProfileLink) {
   if (!link.copy) return
@@ -306,326 +250,16 @@ async function copyLink(link: ProfileLink) {
   }
 }
 
-/** Swiper 实例（用于点击侧卡时切到中间位）。 */
-let swiperInstance: any = null
-
-/** Swiper 配置：我们自己接管 transform，让所有 slide 叠在一起。 */
-const swiperParams = {
-  modules: [Keyboard],
-  slidesPerView: 1,
-  spaceBetween: 0,
-  speed: 450,
-  loop: false /* 循环由 applyLayout 的环形 depth 实现，不依赖 Swiper 的 DOM 克隆 */,
-  virtualTranslate: true /* 禁止 Swiper 自己写 translateX，完全由我们接管 */,
-  autoHeight: false,
-  centeredSlides: true /* active slide 在正中心（视觉上） */,
-  keyboard: { enabled: true, onlyInViewport: false },
-}
-
-/*
- * Swiper Vue 只把模板上的 @init / @set-translate / @resize 监听器桥接给核心，
- * 写在 params.on 里的回调会被组件丢弃，因此布局回调统一放到模板事件上。
- */
-function handleSwiperInit(swiper: any) {
-  swiperInstance = swiper
-  nextTick(() => {
-    syncCardWidth()
-    applyLayout(swiper)
-    startAutoPlay()
-  })
-}
-function handleSetTranslate(swiper: any) {
-  applyLayout(swiper)
-}
-function handleSwiperResize(swiper: any) {
-  syncCardWidth()
-  nextTick(() => applyLayout(swiper))
-}
-
-/**
- * 平面扇形视觉参数（移植自作品广场 CampSwiper）：
- *
- * 深度层 | scale | opacity
- * -------|-------|--------
- * ±0 主卡 | 1.00  | 1.00
- * ±1      | 0.70  | 1.00
- * ±2      | 0.50  | 1.00
- * > ±2    | 0.50  | 0（滑出视野）
- *
- * 所有卡平铺在同一平面，不做 rotateY / translateZ；
- * 水平偏移按「相邻卡边缘重叠 OVERLAP」逐层累加，随卡片宽度自适应。
- */
-const SCALE_BY_DEPTH = [1, 0.7, 0.5]
-const OVERLAP = 0.46
-
-/* ---------- 运行时工具 ---------- */
-
-/** 从 CSS 变量 --pf-carousel-card-w 读当前卡宽。断点切换时自动更新。 */
-const cardWidth = ref(320)
-function syncCardWidth() {
-  const root = document.querySelector('.pf-home') as HTMLElement | null
-  if (!root) return
-  const raw = getComputedStyle(root).getPropertyValue('--pf-carousel-card-w').trim()
-  if (raw.endsWith('px')) cardWidth.value = Number.parseFloat(raw) || 320
-}
-onMounted(() => {
-  syncCardWidth()
-  window.addEventListener('resize', syncCardWidth)
-})
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', syncCardWidth)
-  stopAutoPlay()
-})
-
-/** 第 abs 层的缩放值；超出 ±2 的卡片沿用最外层缩放。 */
-function getScale(absDepth: number): number {
-  return SCALE_BY_DEPTH[Math.min(absDepth, SCALE_BY_DEPTH.length - 1)]
-}
-
-/**
- * 计算某个 abs depth 值对应的水平中心偏移。
- * 相邻中心间距 = (scale_{i-1} + scale_i) * CARD_W/2 * (1 - OVERLAP)，逐层累加。
- */
-function computeCenterOffset(absDepth: number): number {
-  if (absDepth <= 0) return 0
-  const w = cardWidth.value
-  let offset = 0
-  for (let i = 1; i <= absDepth; i++) {
-    offset += (getScale(i - 1) + getScale(i)) * (w / 2) * (1 - OVERLAP)
-  }
-  return offset
-}
-
-/** 可见槽位半径：中间 + 左右各 2 张。 */
-const MAX_DEPTH = 2
-/** 过渡时长，与 CSS transition 保持一致。 */
-const TRANSITION_MS = 450
-
-/**
- * 环形深度：把 i - active 折叠到 [-floor(n/2), floor(n/2)]。
- * 这样 5 条数据永远正好填满 5 个槽位（-2 / -1 / 0 / +1 / +2），两端不会留空。
- */
-function circularDepth(index: number, active: number, count: number): number {
-  if (count <= 1) return 0
-  const half = Math.floor(count / 2)
-  let depth = (((index - active) % count) + count) % count
-  if (depth > half) depth -= count
-  return depth
-}
-
-/** 某个 depth 对应的目标姿态。 */
-function poseOf(depth: number) {
-  const abs = Math.abs(depth)
-  return {
-    x: abs === 0 ? 0 : (depth < 0 ? -1 : 1) * computeCenterOffset(abs),
-    scale: getScale(abs),
-    zIndex: abs > MAX_DEPTH ? 0 : 3 - abs,
-  }
-}
-
-/** 记录上一帧每张卡的 depth，用于识别"跨越首尾"的那张卡。 */
-const prevDepthOf = new WeakMap<HTMLElement, number>()
-let lastActiveIndex = -1
-
-/**
- * Swiper 回调：遍历所有 slide，按环形 depth 计算
- * transform / opacity / zIndex，形成平面扇形排布。
- * Swiper 负责切换时机，CSS transition 负责滑动动画。
- */
-function applyLayout(swiper: any) {
-  const slides: HTMLElement[] = swiper.slides
-  const count = slides.length
-  if (!count) return
-
-  const cw = cardWidth.value
-
-  // 双重保险：清掉 Swiper 可能写在 wrapper 上的 translate3d
-  const wrapper = swiper.wrapperEl as HTMLElement | undefined
-  if (wrapper) {
-    wrapper.style.transform = 'translate3d(0, 0, 0)'
-    wrapper.style.transition = 'none'
-  }
-
-  const activeIdx = typeof swiper.activeIndex === 'number' ? swiper.activeIndex : 0
-  // 只有 active 真正变化时才判定循环，避免过渡过程中反复重置动画
-  const activeChanged = activeIdx !== lastActiveIndex
-  lastActiveIndex = activeIdx
-
-  for (let i = 0; i < count; i++) {
-    const slideEl = slides[i] as HTMLElement
-    if (!slideEl) continue
-
-    /*
-     * Swiper 初始化时给每张 slide 写 inline width（= 容器宽）和 height，
-     * 会盖掉 CSS 变量控制的卡片尺寸，必须清掉并写回我们自己的像素宽度。
-     */
-    slideEl.style.position = ''
-    slideEl.style.left = ''
-    slideEl.style.top = ''
-    slideEl.style.width = `${cw}px`
-    slideEl.style.height = ''
-    slideEl.style.marginLeft = ''
-    slideEl.style.marginRight = ''
-
-    const imgEl = slideEl.querySelector('img') as HTMLElement | null
-    if (imgEl) {
-      imgEl.style.position = 'absolute'
-      imgEl.style.inset = '0'
-      imgEl.style.width = '100%'
-      imgEl.style.height = '100%'
-      imgEl.style.objectFit = 'cover'
-    }
-
-    const depth = circularDepth(i, activeIdx, count)
-    const abs = Math.abs(depth)
-    const pose = poseOf(depth)
-    const prevDepth = prevDepthOf.get(slideEl)
-    const wrapped = activeChanged && prevDepth !== undefined && Math.abs(depth - prevDepth) > MAX_DEPTH
-
-    slideEl.style.zIndex = String(pose.zIndex)
-    slideEl.style.pointerEvents = abs > MAX_DEPTH ? 'none' : 'auto'
-    prevDepthOf.set(slideEl, depth)
-
-    // 目标姿态始终写入 inline：无论动画是否被打断，最终落点都是正确的
-    slideEl.style.transform = poseStr(pose.x, pose.scale)
-    slideEl.style.opacity = abs > MAX_DEPTH ? '0' : '1'
-
-    if (wrapped) {
-      /*
-       * 跨越首尾的卡片：从原侧滑出淡出，再在目标槽位原地淡入。
-       * 用 CSS keyframes 而不是 setTimeout 两段式：无锁无定时器，
-       * 连点导致的重入只是重播一次动画，不会把卡片卡在半路。
-       */
-      const outSign = prevDepth < 0 ? -1 : 1
-      const edge = computeCenterOffset(MAX_DEPTH)
-      const nudge = cardWidth.value * 0.14
-      slideEl.style.setProperty('--pf-ws', String(getScale(MAX_DEPTH)))
-      slideEl.style.setProperty('--pf-wf', `${outSign * computeCenterOffset(Math.abs(prevDepth))}px`)
-      slideEl.style.setProperty('--pf-we', `${outSign * (edge + nudge)}px`)
-      slideEl.style.setProperty('--pf-wt', `${pose.x}px`)
-
-      slideEl.style.animation = 'none'
-      void slideEl.offsetWidth // 强制重排，保证同名动画从头重播
-      slideEl.style.animation = `pf-wrap ${TRANSITION_MS}ms cubic-bezier(0.22, 0.61, 0.36, 1) both`
-    } else {
-      // 新一轮切换开始时，回收上一轮的循环动画，交回给 transition 驱动
-      if (activeChanged && slideEl.style.animation && slideEl.style.animation !== 'none') {
-        slideEl.style.animation = 'none'
-      }
-      // 过渡写在 inline 上，优先级高于 swiper/css 和全局降级规则，确保平移一定被动画化
-      slideEl.style.transition = `transform ${TRANSITION_MS}ms cubic-bezier(0.22, 0.61, 0.36, 1), opacity 320ms ease`
-    }
-  }
-}
-
-/** 生成一张卡的目标 transform 字符串。 */
-function poseStr(x: number, scale: number): string {
-  return `translate(-50%, -50%) translate3d(${x}px, 0, 0) scale(${scale})`
-}
-
-/** 当前点击驱动的单步序列令牌，新的一次点击会作废上一轮 */
-let stepToken = 0
-/** 上一次点击的时间戳，用于节流 */
-let lastClickAt = 0
-
-/**
- * 切到指定卡片。
- * 跨多张时拆成连续的"单步"执行 —— 一次跨越 2 个以上槽位会让中间的卡片
- * 从主卡上方横穿过去，视觉很乱；拆开后就永远是标准的"整排左移一格"。
- */
-function handleCardClick(index: number) {
-  const count = featuredWorks.value.length
-  if (!swiperInstance || count < 2) return
-
-  // 节流：一次完整切换动画结束前忽略新的点击，避免动画被打断/叠加
-  const now = performance.now()
-  if (now - lastClickAt < TRANSITION_MS) return
-  lastClickAt = now
-
-  const cur = swiperInstance.activeIndex
-  if (index === cur) return
-
-  // 取环形最短方向
-  let delta = (((index - cur) % count) + count) % count
-  if (delta > Math.floor(count / 2)) delta -= count
-
-  const dir = delta > 0 ? 1 : -1
-  let remaining = Math.abs(delta)
-  const token = ++stepToken
-
-  const runStep = () => {
-    if (token !== stepToken || !swiperInstance) return
-    swiperInstance.slideTo((swiperInstance.activeIndex + dir + count) % count)
-    remaining -= 1
-    if (remaining > 0) window.setTimeout(runStep, TRANSITION_MS + 20)
-  }
-  runStep()
-}
-
-/* ---------- 自动轮播 ---------- */
-
-const AUTOPLAY_DELAY = 4500
-let autoTimer: number | null = null
-
-function stopAutoPlay() {
-  if (autoTimer !== null) {
-    window.clearInterval(autoTimer)
-    autoTimer = null
-  }
-}
-
-function startAutoPlay() {
-  stopAutoPlay()
-  if (!swiperInstance || featuredWorks.value.length < 2) return
-  autoTimer = window.setInterval(() => {
-    if (!swiperInstance) return
-    const next = (swiperInstance.activeIndex + 1) % featuredWorks.value.length
-    swiperInstance.slideTo(next)
-  }, AUTOPLAY_DELAY)
-}
-
-/* ---------- 业务数据 ---------- */
-
-/** featured 组件列表（registry 里用 featured: true 标记）。 */
-const featuredWorks = computed(() => componentRegistry.filter((entry) => entry.featured))
-
-const total = computed(() => featuredWorks.value.length)
-
 const year = new Date().getFullYear()
-
-function cardCover(entry: ComponentEntry): string {
-  return entry.cover || entry.previews?.[0]?.src || ''
-}
-
-/** 把注册表里的主色注入为卡片级 CSS 变量。 */
-function cardAccentStyle(entry: ComponentEntry): CSSProperties {
-  return (entry.accent ? { '--pf-card-accent': entry.accent } : {}) as CSSProperties
-}
 </script>
 
 <style lang="scss">
 /**
- * 首页专用样式 —— 平面扇形卡片轮播版。
+ * 首页专用样式。
  * 只由 HomeView 引入，不随其他页面加载。
  */
 
 .pf-home {
-  --pf-bg: #1a1411;
-  --pf-bg-soft: #221b16;
-  --pf-text: #f4eadc;
-  --pf-text-soft: #c9bbaa;
-  --pf-text-dim: #948674;
-  --pf-line: rgb(244 234 220 / 10%);
-  --pf-line-strong: rgb(244 234 220 / 20%);
-  --pf-accent: #f2704f;
-  --pf-accent-soft: rgb(242 112 79 / 15%);
-  --pf-serif: 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', 'NSimSun',
-    'Iowan Old Style', Georgia, serif;
-  --pf-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
-
-  /* 轮播卡片宽度，JS 读取后按比例计算扇形位移。 */
-  --pf-carousel-card-w: 320px;
-
   position: relative;
   isolation: isolate;
   min-height: calc(100vh - var(--app-header-h));
@@ -635,18 +269,6 @@ function cardAccentStyle(entry: ComponentEntry): CSSProperties {
   font-family: var(--app-font);
 }
 
-html:not(.dark) .pf-home {
-  --pf-bg: #f8f2e8;
-  --pf-bg-soft: #f1e8da;
-  --pf-text: #241a14;
-  --pf-text-soft: #5e5045;
-  --pf-text-dim: #91826f;
-  --pf-line: rgb(36 26 20 / 12%);
-  --pf-line-strong: rgb(36 26 20 / 22%);
-  --pf-accent: #cf4a2b;
-  --pf-accent-soft: rgb(207 74 43 / 12%);
-}
-
 .pf-sprite {
   position: absolute;
   width: 0;
@@ -654,26 +276,18 @@ html:not(.dark) .pf-home {
   overflow: hidden;
 }
 
-/* ---------- 背景：暖光 + 纸感颗粒 ---------- */
-
-.pf-wash {
+/* 雾蓝与淡紫环境光集中在作品一侧。 */
+.pf-home .pf-wash {
   position: absolute;
-  inset: -160px -10% auto;
-  z-index: 0;
-  height: 920px;
+  inset: 0 0 auto;
+  height: 900px;
   background:
-    radial-gradient(34% 42% at 80% 22%, rgb(244 234 220 / 8%), transparent 72%),
-    radial-gradient(44% 50% at 14% 4%, rgb(242 112 79 / 12%), transparent 74%);
+    radial-gradient(42% 62% at 71% 16%, var(--pf-blue), transparent 90%),
+    radial-gradient(34% 52% at 94% 38%, var(--pf-violet), transparent 95%),
+    radial-gradient(32% 48% at 0 80%, color-mix(in srgb, var(--pf-violet) 48%, transparent), transparent);
   pointer-events: none;
 }
-
-html:not(.dark) .pf-wash {
-  background:
-    radial-gradient(34% 42% at 80% 22%, rgb(255 255 255 / 70%), transparent 72%),
-    radial-gradient(44% 50% at 14% 4%, rgb(207 74 43 / 9%), transparent 74%);
-}
-
-.pf-grain {
+.pf-home .pf-grain {
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -682,7 +296,7 @@ html:not(.dark) .pf-wash {
   pointer-events: none;
 }
 
-html:not(.dark) .pf-grain {
+html:not(.dark) .pf-home .pf-grain {
   opacity: 0.05;
 }
 
@@ -692,7 +306,7 @@ html:not(.dark) .pf-grain {
   width: 100%;
   max-width: 1720px;
   margin: 0 auto;
-  padding: 0 50px;
+  padding: 0 4vw;
 }
 
 /* ---------- Hero ---------- */
@@ -714,12 +328,12 @@ html:not(.dark) .pf-grain {
 
 .pf-hero__glow {
   position: absolute;
-  top: -60px;
-  right: -20px;
+  top: 12%;
+  right: 13%;
   width: 560px;
   height: 560px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(242 112 79 / 16%), transparent 64%);
+  background: radial-gradient(circle, var(--pf-violet), transparent 64%);
   filter: blur(46px);
   pointer-events: none;
 }
@@ -732,20 +346,21 @@ html:not(.dark) .pf-grain {
   margin: 0 0 16px;
   color: var(--pf-text-dim);
   font-family: var(--pf-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
 }
 
 .pf-hero__signature span {
-  width: 24px;
-  height: 1px;
+  width: 36px;
+  height: 2px;
   background: var(--pf-accent);
 }
 
 .pf-hero__grid {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.13fr);
   align-items: center;
   gap: clamp(28px, 3.6vw, 56px);
   margin-top: clamp(12px, 1.6vw, 20px);
@@ -753,7 +368,7 @@ html:not(.dark) .pf-grain {
 
 .pf-hero__copy {
   min-width: 0;
-  max-width: 460px;
+  max-width: 620px;
 }
 
 .pf-hero__identity {
@@ -767,7 +382,7 @@ html:not(.dark) .pf-grain {
   display: inline-block;
   margin: 0;
   font-family: var(--pf-serif);
-  font-size: clamp(40px, 4.2vw, 56px);
+  font-size: clamp(44px, 5.3vw, 84px);
   font-weight: 600;
   letter-spacing: 0.015em;
   line-height: 1.08;
@@ -775,15 +390,15 @@ html:not(.dark) .pf-grain {
 
 .pf-hero__divider {
   width: 1px;
-  height: 18px;
+  height: 28px;
   background: var(--pf-line-strong);
 }
 
 .pf-hero__role {
   margin: 0;
   color: var(--pf-text-soft);
-  font-size: 14px;
-  letter-spacing: 0.06em;
+  font-size: clamp(15px, 1.3vw, 20px);
+  letter-spacing: 0.04em;
 }
 
 .pf-hero__divider,
@@ -791,312 +406,49 @@ html:not(.dark) .pf-grain {
   transform: translateY(3px);
 }
 
+.pf-hero__statement,
+.pf-hero__subline {
+  text-wrap: balance;
+}
 .pf-hero__statement {
   max-width: 18em;
   margin: 22px 0 0;
   font-family: var(--pf-serif);
-  font-size: clamp(22px, 2vw, 27px);
+  font-size: clamp(22px, 2.1vw, 34px);
   font-weight: 400;
   letter-spacing: 0.005em;
   line-height: 1.6;
 }
 
+.pf-hero__subline span {
+  display: inline-block;
+}
 .pf-hero__subline {
-  max-width: 30em;
+  max-width: 36em;
   margin: 12px 0 0;
   color: var(--pf-text-soft);
-  font-size: 14px;
+  font-size: clamp(14px, 1.08vw, 17px);
   letter-spacing: 0.02em;
   line-height: 1.7;
 }
 
-/* ---------- Showcase 外框 ---------- */
-
-.pf-showcase {
-  min-width: 0;
-}
-
-.pf-showcase__head {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 8px;
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 10;
-}
-
-.pf-showcase__link {
-  display: inline-flex;
+.pf-hero .pf-page-actions {
   align-items: center;
-  gap: 7px;
-  color: var(--pf-accent);
-  font-size: 12px;
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    gap 0.25s ease,
-    color 0.25s ease;
-}
-
-.pf-showcase__link:hover {
-  gap: 12px;
-  color: var(--pf-text);
-}
-
-.pf-showcase__link span {
-  margin: 0;
-  color: inherit;
-  font-size: 13px;
-}
-
-/* ---------- Swiper 驱动的平面扇形卡片轮播 ---------- */
-
-/* 容器：所有卡片平铺在同一平面，focus 在水平位移与缩放上 */
-.pf-swiper {
-  position: relative;
-  width: 100%;
-  height: 560px;
-  /* 不设 overflow：两侧卡片会超出容器，保留 overflow: visible 让完整的扇形可见 */
-}
-
-/* 中心下方柔和阴影，模拟层叠立体投影 */
-.pf-swiper::after {
-  content: '';
-  position: absolute;
-  bottom: 60px;
-  left: 50%;
-  z-index: 0;
-  width: 72%;
-  height: 36px;
-  background: radial-gradient(ellipse, rgb(0 0 0 / 22%), transparent 70%);
-  filter: blur(14px);
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
-html:not(.dark) .pf-swiper::after {
-  background: radial-gradient(ellipse, rgb(0 0 0 / 12%), transparent 70%);
-}
-
-/* wrapper：
-   - 保持 display: flex + 完整宽度 —— Swiper 内部导航逻辑依赖
-   - transform 归零 —— 我们接管每张 slide 的位移 */
-.pf-swiper .pf-swiper__wrapper {
-  transition-property: none;
-  transform: translate3d(0, 0, 0) !important;
-}
-
-.pf-carousel__card {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  /* 卡片主色：由 registry 的 accent 注入，缺省回退站点主色 */
-  --pf-card-accent: var(--pf-accent);
-  /* width 由 applyLayout 里写 inline style 控制（用 cardWidth 像素值），
-     CSS 里的 width / max-width 是兜底 */
-  max-width: var(--pf-carousel-card-w);
-  height: 100%;
-  aspect-ratio: 3 / 4.4;
-  overflow: hidden;
-  background: #f8f2e8;
-  border: 1px solid rgb(36 26 20 / 10%);
-  border-radius: 20px;
-  box-shadow:
-    0 40px 80px -28px rgb(0 0 0 / 38%),
-    0 8px 20px -8px rgb(0 0 0 / 18%);
-  color: #241a14;
-  text-decoration: none;
-  cursor: pointer;
-  transform-origin: center center;
-  /* 关键：让 applyLayout 写入的 transform / opacity 平滑过渡，
-     duration 与 Swiper.speed 保持一致（450ms），缓动对齐作品广场 */
-  transition:
-    transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1),
-    opacity 0.3s ease,
-    box-shadow 0.4s ease,
-    border-color 0.35s ease;
-  will-change: transform, opacity;
-  padding: 0;
-  font: inherit;
-  box-sizing: border-box;
-}
-
-html:not(.dark) .pf-carousel__card {
-  background: #ffffff;
-  border-color: rgb(36 26 20 / 12%);
-  box-shadow:
-    0 40px 80px -28px rgb(0 0 0 / 20%),
-    0 8px 20px -8px rgb(0 0 0 / 12%);
-}
-
-/* swiper/css 会给 .swiper-slide 写 position: relative 和 transition-property: transform，
-   优先级与 .pf-carousel__card 相同且后加载，这里显式提权，保证卡片按扇形基准绝对定位。 */
-.pf-swiper .pf-carousel__card {
-  position: absolute;
-  transition:
-    transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1),
-    opacity 0.3s ease,
-    box-shadow 0.4s ease,
-    border-color 0.35s ease;
-}
-
-/* 跨越首尾：原侧滑出淡出（0→30%），再在目标槽位原地淡入（30%→100%）。
-   变量由 applyLayout 写入：
-   --pf-wf 起点位置 / --pf-we 滑出终点 / --pf-wt 目标槽位 / --pf-ws 缩放 */
-@keyframes pf-wrap {
-  0% {
-    transform: translate(-50%, -50%) translate3d(var(--pf-wf), 0, 0) scale(var(--pf-ws));
-    opacity: 1;
+  gap: 30px;
+  margin-top: 32px;
+  .pf-textlink {
+    color: var(--pf-text);
+    font-size: 15px;
   }
-  30% {
-    transform: translate(-50%, -50%) translate3d(var(--pf-we), 0, 0) scale(var(--pf-ws));
-    opacity: 0;
+  .pf-textlink:first-child {
+    padding: 13px 26px;
+    border-radius: 99px;
+    background: var(--pf-accent);
+    color: var(--pf-bg);
+    font-weight: 600;
   }
-  30.01% {
-    transform: translate(-50%, -50%) translate3d(var(--pf-wt), 0, 0) scale(var(--pf-ws));
-    opacity: 0;
-  }
-  100% {
-    transform: translate(-50%, -50%) translate3d(var(--pf-wt), 0, 0) scale(var(--pf-ws));
-    opacity: 1;
-  }
-}
-
-.pf-carousel__card:focus-visible {
-  outline: 2px solid var(--pf-accent);
-  outline-offset: 3px;
-}
-
-/* hover 主卡：主色描边 + 强化阴影 */
-.swiper-slide-active.pf-carousel__card:hover,
-.swiper-slide-active.pf-carousel__card:focus-visible {
-  border-color: var(--pf-card-accent);
-  box-shadow:
-    0 56px 110px -26px rgb(0 0 0 / 52%),
-    0 14px 32px -8px rgb(0 0 0 / 24%);
-}
-
-/* 中间主卡平时也使用各自主色描边，便于区分卡片 */
-.swiper-slide-active.pf-carousel__card {
-  border-color: color-mix(in srgb, var(--pf-card-accent) 58%, var(--pf-line));
-}
-
-/* hover 侧卡：去灰度 + 轻微提亮 */
-.pf-carousel__card:not(.swiper-slide-active):hover,
-.pf-carousel__card:not(.swiper-slide-active):focus-visible {
-  filter: none !important;
-  opacity: 0.92 !important;
-}
-
-/* 按压反馈：只压暗，不改 transition-duration。
-   之前在这里写 transition-duration: 0.08s !important 会把整个切换动画压成瞬间跳。 */
-.pf-carousel__card:active {
-  filter: brightness(0.94);
-}
-
-/* 卡片封面图 */
-.pf-carousel__card img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-/* 占位卡（无 cover 时的盒子） */
-.pf-carousel__placeholder {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(60% 48% at 70% 28%, rgb(242 112 79 / 20%), transparent 60%),
-    radial-gradient(55% 50% at 30% 72%, rgb(217 160 91 / 16%), transparent 55%), #f8f2e8;
-}
-
-.pf-carousel__placeholder-tag {
-  padding: 10px 24px;
-  border: 1px solid rgb(36 26 20 / 12%);
-  border-radius: 999px;
-  color: rgb(36 26 20 / 55%);
-  font-family: var(--pf-serif);
-  font-size: 18px;
-  letter-spacing: 0.04em;
-  background: rgb(255 255 255 / 45%);
-  backdrop-filter: blur(4px);
-}
-
-html:not(.dark) .pf-carousel__placeholder {
-  background:
-    radial-gradient(60% 48% at 70% 28%, rgb(207 74 43 / 12%), transparent 60%),
-    radial-gradient(55% 50% at 30% 72%, rgb(217 160 91 / 12%), transparent 55%), #ffffff;
-}
-
-/* 底部渐变蒙版：从透明渐变到卡片底色，再混入各自主色 */
-.pf-carousel__mask {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 2;
-  padding: 56px 20px 16px;
-  background: linear-gradient(
-    transparent 0%,
-    color-mix(in srgb, var(--pf-card-accent) 9%, #f8f2e8) 52%,
-    color-mix(in srgb, var(--pf-card-accent) 13%, #f8f2e8) 100%
-  );
-  color: #241a14;
-  pointer-events: none;
-}
-
-html:not(.dark) .pf-carousel__mask {
-  background: linear-gradient(
-    transparent 0%,
-    color-mix(in srgb, var(--pf-card-accent) 7%, #ffffff) 52%,
-    color-mix(in srgb, var(--pf-card-accent) 11%, #ffffff) 100%
-  );
-}
-
-.pf-carousel__mask strong {
-  display: block;
-  font-family: var(--pf-serif);
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-
-.pf-carousel__mask strong::before {
-  content: '';
-  display: block;
-  width: 26px;
-  height: 3px;
-  margin-bottom: 9px;
-  border-radius: 2px;
-  background: var(--pf-card-accent);
-}
-
-.pf-carousel__mask em {
-  display: block;
-  margin-top: 3px;
-  color: color-mix(in srgb, var(--pf-card-accent) 58%, #241a14);
-  font-style: normal;
-  font-size: 13px;
-  letter-spacing: 0.02em;
-}
-
-/* reduced-motion 降级：跳过所有 transition，直接 snap 到目标状态 */
-/* reduced-motion 降级：关掉循环 keyframes，但保留一段很短的位置过渡。
-   之前这里写 transition: none，会让轮播完全失去位移动画，看起来像直接跳格。 */
-@media (prefers-reduced-motion: reduce) {
-  .pf-swiper,
-  .pf-swiper *,
-  .pf-swiper *::before,
-  .pf-swiper *::after {
-    animation: none !important;
-    transition-duration: 0.18s !important;
+  .pf-textlink:last-child:hover {
+    color: var(--pf-accent);
   }
 }
 
@@ -1129,8 +481,9 @@ html:not(.dark) .pf-carousel__mask {
   margin: 0 0 10px;
   color: var(--pf-text-dim);
   font-family: var(--pf-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
 }
 
 .pf-section__title {
@@ -1169,16 +522,6 @@ html:not(.dark) .pf-carousel__mask {
   border-radius: 18px;
   color: inherit;
   text-decoration: none;
-  transition:
-    border-color 0.3s ease,
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
-}
-
-.pf-feature-project:hover {
-  border-color: var(--pf-accent);
-  transform: translateY(-3px);
-  box-shadow: 0 22px 50px -30px rgb(0 0 0 / 45%);
 }
 
 .pf-feature-project__meta {
@@ -1218,7 +561,7 @@ html:not(.dark) .pf-carousel__mask {
   transition: gap 0.25s ease;
 }
 
-.pf-feature-project:hover .pf-feature-project__more {
+.pf-feature-project:is(:hover, :focus-visible) .pf-feature-project__more {
   gap: 11px;
 }
 
@@ -1421,14 +764,6 @@ button.pf-footer__link {
   .pf-hero__copy {
     max-width: 560px;
   }
-
-  .pf-swiper {
-    height: 500px;
-  }
-
-  .pf-home {
-    --pf-carousel-card-w: 280px;
-  }
 }
 
 @media (max-width: 860px) {
@@ -1440,14 +775,6 @@ button.pf-footer__link {
   .pf-feature-projects {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .pf-swiper {
-    height: 420px;
-  }
-
-  .pf-home {
-    --pf-carousel-card-w: 240px;
-  }
 }
 
 @media (max-width: 720px) {
@@ -1456,18 +783,11 @@ button.pf-footer__link {
   }
 
   .pf-hero__glow {
-    top: -80px;
+    top: auto;
+    bottom: 40px;
     right: -140px;
     width: 380px;
     height: 380px;
-  }
-
-  .pf-swiper {
-    height: 380px;
-  }
-
-  .pf-home {
-    --pf-carousel-card-w: 200px;
   }
 
   .pf-footer__top {
@@ -1478,7 +798,7 @@ button.pf-footer__link {
 
 @media (max-width: 520px) {
   .pf-hero__name {
-    font-size: 40px;
+    font-size: clamp(36px, 11vw, 48px);
   }
 
   .pf-hero__divider {
@@ -1496,30 +816,72 @@ button.pf-footer__link {
 
   .pf-hero__statement {
     max-width: none;
-    font-size: 22px;
-  }
-
-  .pf-swiper {
-    height: 340px;
-  }
-
-  .pf-home {
-    --pf-carousel-card-w: 176px;
-  }
-
-  .pf-carousel__mask strong {
-    font-size: 16px;
-  }
-
-  .pf-carousel__mask em {
-    font-size: 11px;
+    font-size: clamp(17px, 5.2vw, 22px);
   }
 }
-@media (max-width: 420px) {
-  .pf-showcase {
-    zoom: 0.95;
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-shell:has(.pf-intro) .app-header {
+    animation: nav-enter 0.4s 0.08s backwards;
+  }
+  .pf-intro {
+    .pf-wash,
+    .pf-hero__glow {
+      animation: light-enter 0.72s ease-out backwards;
+    }
+    .pf-hero__signature,
+    .pf-hero__role,
+    .pf-hero__divider,
+    .pf-hero__subline,
+    .pf-page-actions {
+      animation: hero-enter 0.5s 0.42s backwards;
+    }
+    .pf-hero__signature {
+      animation-delay: 0.12s;
+    }
+    .pf-hero__name span {
+      display: inline-block;
+      animation: hero-enter 0.48s calc(0.16s + var(--order) * 0.075s) cubic-bezier(0.18, 0.8, 0.34, 1)
+        backwards;
+    }
+    .pf-hero__statement {
+      animation: reveal-line 0.56s 0.33s ease-out backwards;
+    }
+    .pf-hero__subline {
+      animation-delay: 0.5s;
+    }
+    .pf-page-actions {
+      animation-delay: 0.58s;
+    }
   }
 }
+@keyframes nav-enter {
+  from {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+}
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+@keyframes reveal-line {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes light-enter {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
 /* ---------- 动效降级 ---------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1527,8 +889,8 @@ button.pf-footer__link {
   .pf-home *::before,
   .pf-home *::after {
     animation: none !important;
-    /* 保留 0.18s 过渡，避免连位置变化都变成"直接跳格" */
-    transition-duration: 0.18s !important;
+
+    transition-duration: 0s !important;
   }
 }
 </style>

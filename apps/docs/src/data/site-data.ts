@@ -21,6 +21,7 @@ export interface ExperienceItem {
   company: string
   role: string
   desc?: string
+  project?: string
 }
 
 export interface StackGroup {
@@ -47,7 +48,7 @@ export const profile = {
   displayName: '李杨婷',
   role: '前端开发工程师',
   statement: '把复杂交互做稳，把工程细节做实。',
-  subline: '项目、组件与工程实践，都记录在这里。',
+  subline: '8 年前端开发经验，深耕复杂交互、可视化、前端架构与 AI 应用。',
   location: '陕西西安',
   avatar: '',
   intro: [
@@ -122,18 +123,21 @@ export const aboutPrinciples: AboutPrinciple[] = [
 
 export const experienceTimeline: ExperienceItem[] = [
   {
+    project: 'smart-learning-platform',
     period: '2025.09 — 至今',
     company: '亿达信息技术有限公司（腾讯项目）',
     role: '前端开发工程师',
     desc: '负责企鹅智慧学练平台 PC/H5，参与 AI 课堂、多模态创作、沉浸式知识地图与多端 Monorepo 建设。',
   },
   {
+    project: 'zd-gongchengtong',
     period: '2024.03 — 2025.07',
     company: '浙江支点数字科技有限公司',
     role: '前端开发工程师',
     desc: '负责企业数字化 SaaS 平台与移动端产品迭代，覆盖低代码、混合 App、管理端与官网。',
   },
   {
+    project: 'enterprise-saas-platform',
     period: '2021.07 — 2024.03',
     company: '博彦科技（西安）',
     role: '前端开发工程师',

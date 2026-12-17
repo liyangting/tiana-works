@@ -1,10 +1,54 @@
 <!doctype html>
-<html lang="zh-CN" class="dark">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="前端开发工程师李杨婷的个人作品集：项目经验、Vue 3 组件与工程实践。" />
     <title>Tiana · 李杨婷</title>
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#f7f8fc" />
+    <!-- 在应用脚本加载前恢复用户选择，避免深色模式闪白。 -->
+    <script>
+      try {
+        if (localStorage.getItem('pf-theme') === 'dark') {
+          document.documentElement.classList.add('dark')
+          document.querySelector('meta[name="theme-color"]').content = '#0d101b'
+        }
+      } catch {
+        // 禁用本地存储时使用默认浅色。
+      }
+    </script>
+    <style>
+      html {
+        background: #f7f8fc;
+      }
+      html.dark {
+        background: #0d101b;
+      }
+    </style>
+
+    <meta property="og:site_name" content="Tiana Works" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="Tiana · 李杨婷｜前端开发工程师作品集" />
+    <meta
+      property="og:description"
+      content="项目经验、Vue 3 复杂组件与工程实践。把复杂交互做稳，把工程细节做实。"
+    />
+    <meta property="og:url" content="https://liyangting.github.io/tiana-works/" />
+    <meta property="og:image" content="https://liyangting.github.io/tiana-works/og-cover.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Tiana Works 作品集分享封面" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Tiana · 李杨婷｜前端开发工程师作品集" />
+    <meta
+      name="twitter:description"
+      content="项目经验、Vue 3 复杂组件与工程实践。把复杂交互做稳，把工程细节做实。"
+    />
+    <meta name="twitter:image" content="https://liyangting.github.io/tiana-works/og-cover.png" />
   </head>
   <body>
     <div id="app"></div>

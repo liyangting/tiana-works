@@ -1,5 +1,5 @@
-/** 内置主题：graphite 石墨灰、amber 琥珀暖沙。 */
-export type KnowledgeGraphTheme = 'graphite' | 'amber'
+/** 内置主题：graphite 石墨灰、amber 琥珀暖沙、cream 奶杏冰蓝。 */
+export type KnowledgeGraphTheme = 'graphite' | 'amber' | 'cream'
 
 /** 知识点条目数据，组件只消费展示字段，不关心业务来源。 */
 export interface KnowledgeGraphItem {

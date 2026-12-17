@@ -41,15 +41,15 @@ importers:
       '@lyt/knowledge-graph':
         specifier: workspace:*
         version: link:../../packages/knowledge-graph
+      '@lyt/stream-text':
+        specifier: workspace:*
+        version: link:../../packages/stream-text
       '@lyt/waterfall':
         specifier: workspace:*
         version: link:../../packages/waterfall
       element-plus:
         specifier: ^2.14.8
         version: 2.14.8(vue@3.5.45(typescript@5.9.3))
-      swiper:
-        specifier: ^14.4.0
-        version: 14.4.0
       vue:
         specifier: ^3.5.13
         version: 3.5.45(typescript@5.9.3)
@@ -108,6 +108,27 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/knowledge-graph:
+    devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: ^5.2.1
+        version: 5.2.4(vite@6.4.6(@types/node@22.20.5)(sass@1.108.2))(vue@3.5.45(typescript@5.9.3))
+      sass:
+        specifier: ^1.108.2
+        version: 1.108.2
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+      vite:
+        specifier: ^6.0.5
+        version: 6.4.6(@types/node@22.20.5)(sass@1.108.2)
+      vue:
+        specifier: ^3.5.13
+        version: 3.5.45(typescript@5.9.3)
+      vue-tsc:
+        specifier: ^2.2.0
+        version: 2.2.12(typescript@5.9.3)
+
+  packages/stream-text:
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: ^5.2.1
@@ -1188,10 +1209,6 @@ packages:
   source-map-js@1.2.3:
     resolution: {integrity: sha512-xj+WrAkyv5Qp+t7r9N5HvCBu7g1qOe6CKRNpq22X1GGcPEQADFU54v5qsPVs3/vrUFQ7XivFrcAVKA2stI0kWA==}
     engines: {node: '>=0.10.0'}
-
-  swiper@14.4.0:
-    resolution: {integrity: sha512-6axnAuBsttFJe0gwsM5tT203/Bts0vcI+FwIX6dqFE4pUFVW6qrdRprNFQVxOYMW7V0S6A/KIqJ6JaPpNN2MCw==}
-    engines: {node: '>= 4.7.0'}
 
   tinyglobby@0.2.17:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
@@ -2278,8 +2295,6 @@ snapshots:
   shebang-regex@3.0.0: {}
 
   source-map-js@1.2.3: {}
-
-  swiper@14.4.0: {}
 
   tinyglobby@0.2.17:
     dependencies:

@@ -111,6 +111,12 @@
                 <span>{{ item.role }}</span>
               </div>
               <p v-if="item.desc">{{ item.desc }}</p>
+              <RouterLink
+                v-if="item.project"
+                class="pf-textlink"
+                :to="{ path: '/projects', hash: '#' + item.project }"
+                >查看相关项目 →</RouterLink
+              >
             </div>
           </li>
         </ol>
@@ -122,7 +128,11 @@
           <div v-for="group in stackGroups" :key="group.label" class="pf-stack-group">
             <h3>{{ group.label }}</h3>
             <ul>
-              <li v-for="item in group.items" :key="item">{{ item }}</li>
+              <li v-for="item in group.items" :key="item">
+                <RouterLink v-if="examples[item]" class="pf-textlink" :to="examples[item]"
+                  >{{ item }} ↗</RouterLink
+                ><template v-else>{{ item }}</template>
+              </li>
             </ul>
           </div>
         </div>
@@ -177,6 +187,13 @@
 </template>
 
 <script setup lang="ts">
+const examples: Record<string, string> = {
+  'Matter.js': '/components/gacha-lottery',
+  GSAP: '/components/gacha-lottery',
+  SSE: '/components/stream-text',
+  流式输出: '/components/stream-text',
+  '低代码 / 页面设计器': '/projects#enterprise-saas-platform',
+}
 import { ElMessage } from 'element-plus'
 import {
   aboutBlocks,
@@ -276,9 +293,7 @@ async function copyLink(link: ProfileLink) {
 
 .pf-phase--current {
   border-color: color-mix(in srgb, var(--pf-accent) 42%, var(--pf-line));
-  background:
-    radial-gradient(70% 60% at 100% 0%, var(--pf-accent-soft), transparent 64%),
-    var(--pf-surface);
+  background: radial-gradient(70% 60% at 100% 0%, var(--pf-accent-soft), transparent 64%), var(--pf-surface);
 }
 
 .pf-phase__head {

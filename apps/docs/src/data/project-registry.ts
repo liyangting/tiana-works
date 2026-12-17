@@ -1,3 +1,4 @@
+import { publishedComponents, plannedComponents } from './component-registry'
 /**
  * 项目经验注册表。
  * 列表页、详情展开和首页精选都从这里取数据；新增项目时只需在此登记。
@@ -30,6 +31,7 @@ export interface ProjectEntry {
   sections: ProjectSection[]
   /** 是否在首页「精选项目」中展示。 */
   featured?: boolean
+  visual?: { caption: string; src?: string; color?: string }
   status: '已上线' | '进行中'
   links?: { label: string; href: string }[]
 }
@@ -37,6 +39,7 @@ export interface ProjectEntry {
 export const projectRegistry: ProjectEntry[] = [
   {
     slug: 'smart-learning-platform',
+    visual: { caption: 'AI 课堂与沉浸式知识地图', color: '#4259c6' },
     name: '企鹅智慧学练平台',
     subtitle: '多端统一与多模态 AIGC 的 AI 学习产品',
     category: 'C 端业务',
@@ -84,6 +87,7 @@ export const projectRegistry: ProjectEntry[] = [
   },
   {
     slug: 'home-stock',
+    visual: { caption: '物品管理与库存查询', color: '#267d69' },
     name: '有物家 / Home-Stock',
     subtitle: '面向独居、情侣与多成员家庭的共享衣柜 / 冰箱小程序',
     category: '个人项目',
@@ -137,6 +141,7 @@ export const projectRegistry: ProjectEntry[] = [
   },
   {
     slug: 'bp-banpick-tool',
+    visual: { caption: '双端赛事选禁', color: '#b45475' },
     name: 'BP 对战 BanPick 工具',
     subtitle: '微信 / QQ 双端可用的移动端赛事工具',
     category: 'C 端业务',
@@ -183,6 +188,7 @@ export const projectRegistry: ProjectEntry[] = [
   },
   {
     slug: 'high-risk-control',
+    visual: { caption: '风险看板', color: '#ba622c' },
     name: '高风险管控项目',
     subtitle: 'PC 与移动端三端协同的风险管控系统',
     category: 'B 端业务',
@@ -223,6 +229,7 @@ export const projectRegistry: ProjectEntry[] = [
   },
   {
     slug: 'enterprise-saas-platform',
+    visual: { caption: '低代码页面设计器', color: '#6b58c7' },
     name: '企业数字化 SaaS 平台',
     subtitle: '10+ 生态集成的低代码平台',
     category: 'B 端业务',
@@ -271,6 +278,7 @@ export const projectRegistry: ProjectEntry[] = [
   },
   {
     slug: 'zd-gongchengtong',
+    visual: { caption: '移动端核心流程', color: '#257799' },
     name: '支点工程通 App',
     subtitle: 'WebView 与原生混合的移动端应用',
     category: 'B 端业务',
@@ -316,6 +324,7 @@ export const projectRegistry: ProjectEntry[] = [
   },
   {
     slug: 'saas-admin-console',
+    visual: { caption: '权限与成员管理', color: '#415bc0' },
     name: 'SaaS 平台管理端',
     subtitle: 'React 技术栈的平台侧管理后台',
     category: 'B 端业务',
@@ -359,19 +368,19 @@ export const projectRegistry: ProjectEntry[] = [
   },
   {
     slug: 'component-assets',
+    visual: { caption: '组件交互演示', color: '#7768bd' },
     name: '可复用高交互组件资产',
     subtitle: '把复杂交互沉淀成可独立交付的组件包',
     category: '个人项目',
     audience: '通用',
     period: '持续',
     role: '独立开发',
-    summary:
-      '把物理动画、Canvas、虚拟列表和上传流程这类高复杂度能力拆成独立包，每个包都带公开 API、Playground 和文档。',
+    summary: '把物理动画、瀑布流布局、知识图谱和流式输出拆成独立包，每个包都带公开 API、Playground 和文档。',
     tags: ['Vue 3', '组件设计', 'Matter.js', 'Canvas'],
     metrics: [
-      { value: '1 个', label: '已发布' },
-      { value: '4 个', label: '开发中' },
-      { value: '3 类', label: '场景覆盖' },
+      { value: publishedComponents.length + ' 个', label: '已发布' },
+      { value: plannedComponents.length + ' 个', label: '规划中' },
+      { value: new Set(publishedComponents.map((item) => item.category)).size + ' 类', label: '场景覆盖' },
     ],
     sections: [
       {
@@ -382,7 +391,7 @@ export const projectRegistry: ProjectEntry[] = [
         title: '我的职责',
         points: [
           '设计组件对外 API 和状态机，业务数据通过 Props 和 Emits 注入，不在组件内绑定业务。',
-          '实现物理扭蛋、粒子系统、虚拟滚动、分片上传等能力。',
+          '实现扭蛋物理模拟、瀑布流布局、图谱交互和流式文本渲染。',
           '为每个组件补齐 Playground、文档、可访问性和降级策略。',
         ],
       },
@@ -392,11 +401,7 @@ export const projectRegistry: ProjectEntry[] = [
       },
       {
         title: '结果',
-        points: [
-          '扭蛋机已作为独立包发布。',
-          '其余组件按同一套交付标准推进中。',
-          '组件文档与在线 Demo 集中在站内组件页。',
-        ],
+        points: ['已发布的组件均可独立运行和构建。', '组件文档与在线 Demo 集中在站内组件页。'],
       },
     ],
     featured: true,

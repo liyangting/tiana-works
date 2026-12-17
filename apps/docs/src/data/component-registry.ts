@@ -1,3 +1,4 @@
+import streamCover from '../assets/stream-text-cover.svg'
 import gachaCover from '../assets/gacha-lottery-cover.svg'
 import knowledgeGraphCover from '../assets/knowledge-graph-cover.svg'
 import waterfallCover from '../assets/waterfall.svg'
@@ -88,6 +89,21 @@ export const componentRegistry: ComponentEntry[] = [
     previews: [],
   },
   {
+    name: 'StreamText',
+    cover: streamCover,
+    accent: '#80669c',
+    featured: true,
+    label: '流式输出',
+    description: '基于 fetch 流式响应与增量 SSE 解析的逐字渲染组件，含字符队列背压、标点停顿、中止与降动效。',
+    route: '/components/stream-text',
+    packageName: '@lyt/stream-text',
+    sourceUrl: 'https://github.com/liyangting/tiana-works/tree/main/packages/stream-text',
+    category: '流程与状态',
+    complexity: '进阶',
+    tags: ['Vue 3', 'SSE', '打字机', 'ReadableStream'],
+    status: '已发布',
+  },
+  {
     name: 'VirtualList',
     label: '虚拟滚动',
     description: '支持百万级数据的窗口化列表，含动态高度测量、滚动回弹与首屏骨架。',
@@ -98,7 +114,6 @@ export const componentRegistry: ComponentEntry[] = [
     complexity: '高阶',
     tags: ['Vue 3', '窗口化', 'Recycler', '动态高度'],
     status: '规划中',
-    featured: true,
     accent: '#6d78c8',
     cover: virtualListCover,
     previews: [],
@@ -114,7 +129,6 @@ export const componentRegistry: ComponentEntry[] = [
     complexity: '高阶',
     tags: ['Vue 3', 'Canvas 2D', '粒子系统', '力场模拟'],
     status: '规划中',
-    featured: true,
     accent: '#4f7f5b',
     cover: particleCanvasCover,
     previews: [],
@@ -130,7 +144,6 @@ export const componentRegistry: ComponentEntry[] = [
     complexity: '进阶',
     tags: ['Vue 3', 'HTTP', '状态机', '并发控制'],
     status: '规划中',
-    featured: true,
     accent: '#c2764a',
     cover: uploadFlowCover,
     previews: [],
@@ -150,3 +163,6 @@ export const componentRegistry: ComponentEntry[] = [
     previews: [],
   },
 ]
+
+export const publishedComponents = componentRegistry.filter((entry) => entry.status === '已发布')
+export const plannedComponents = componentRegistry.filter((entry) => entry.status === '规划中')

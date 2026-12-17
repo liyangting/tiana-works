@@ -1,5 +1,5 @@
 <template>
-  <div class="knowledge-graph-demo" :data-theme="theme">
+  <div class="knowledge-graph-demo" :data-theme="theme" :class="{ compact }">
     <div ref="viewportRef" class="knowledge-graph-demo__viewport">
       <div class="knowledge-graph-demo__stage" :style="stageStyle">
         <div class="knowledge-graph-demo__scene" :style="sceneStyle">
@@ -44,6 +44,7 @@
             :items="items"
             :focus-id="focusId"
             :theme="theme"
+            :layout="compact ? compactLayout : undefined"
           />
         </div>
       </div>
@@ -60,6 +61,7 @@
             :key="item.id"
             type="button"
             :class="{ 'is-active': theme === item.id }"
+            :aria-pressed="theme === item.id"
             @click="theme = item.id"
           >
             {{ item.label }}
@@ -84,8 +86,9 @@ const SCENE_HEIGHT = 940
 /** 演示统一按钮文案：点击只切换高亮，不再切换学习状态。 */
 const BUTTON_TEXT = '查看详情'
 
-/** 组件内置的两套主题，演示里可直接切换对比。 */
+/** 演示可选的三套内置主题，cream 为浅色方案。 */
 const THEMES: Array<{ id: KnowledgeGraphTheme; label: string }> = [
+  { id: 'cream', label: '奶杏冰蓝' },
   { id: 'graphite', label: '石墨灰' },
   { id: 'amber', label: '琥珀暖沙' },
 ]
@@ -149,16 +152,24 @@ const items = ref<Array<KnowledgeGraphItem>>(createItems())
 const focusId = ref('kp-composition')
 const activeId = ref('kp-composition')
 const scale = ref(0.7)
-const theme = ref<KnowledgeGraphTheme>('graphite')
+const theme = ref<KnowledgeGraphTheme>('cream')
 
 const activeTitle = computed(() => items.value.find((item) => item.id === activeId.value)?.title ?? '无')
 
-const stageStyle = computed(() => ({
-  width: `${SCENE_WIDTH * scale.value}px`,
-  height: `${SCENE_HEIGHT * scale.value}px`,
-}))
+const compact = computed(() => scale.value * SCENE_WIDTH < 800)
+const compactLayout = {
+  anchors: [0, 20, 20, 0].map((offset, visibleIndex) => ({ offset, visibleIndex, scale: 1 })),
+}
+const stageStyle = computed(() =>
+  compact.value
+    ? undefined
+    : {
+        width: `${SCENE_WIDTH * scale.value}px`,
+        height: `${SCENE_HEIGHT * scale.value}px`,
+      },
+)
 
-const sceneStyle = computed(() => ({ transform: `scale(${scale.value})` }))
+const sceneStyle = computed(() => (compact.value ? undefined : { transform: `scale(${scale.value})` }))
 
 let resizeObserver: ResizeObserver | undefined
 
@@ -225,6 +236,44 @@ onBeforeUnmount(() => {
   --demo-bar-hover-bg: rgb(255 190 120 / 16%);
 }
 
+/* 奶杏冰蓝：浅色场景，卡片、节点与星球都使用 package 内的浅色资源。 */
+.knowledge-graph-demo[data-theme='cream'] {
+  --demo-bg: #fbf3e9;
+  --demo-wash-1: rgb(255 231 201 / 50%);
+  --demo-wash-2: rgb(214 232 250 / 45%);
+  --demo-bar-hover-border: rgb(58 36 18 / 28%);
+  --demo-bar-hover-bg: rgb(58 36 18 / 7%);
+
+  color: #3a2412;
+
+  .knowledge-graph-demo__tip {
+    color: rgb(58 36 18 / 62%);
+  }
+
+  .knowledge-graph-demo__bar {
+    border-top-color: rgb(58 36 18 / 10%);
+  }
+
+  .knowledge-graph-demo__actions button {
+    border-color: rgb(58 36 18 / 18%);
+    background: rgb(255 255 255 / 55%);
+    color: rgb(58 36 18 / 78%);
+  }
+
+  .knowledge-graph-demo__palettes button.is-active {
+    color: #2a1a0d;
+  }
+
+  .knowledge-graph-demo__orbit circle {
+    stroke: rgb(120 150 180 / 50%);
+  }
+
+  .knowledge-graph-demo__planet {
+    background-image: url('../assets/knowledge-graph-planet-cream.webp');
+    filter: drop-shadow(0 0 70px rgb(150 190 235 / 38%));
+  }
+}
+
 .knowledge-graph-demo__viewport {
   width: 100%;
   padding: 0;
@@ -280,8 +329,8 @@ onBeforeUnmount(() => {
 .knowledge-graph-demo__routes {
   position: absolute;
   top: 40px;
-  left: 360px;
-  width: calc(100% - 380px);
+  padding-left: 360px;
+  width: 100%;
   height: 900px;
 }
 
@@ -343,6 +392,45 @@ onBeforeUnmount(() => {
 @media (max-width: 640px) {
   .knowledge-graph-demo__bar {
     padding: 12px 14px 14px;
+  }
+}
+
+.compact {
+  .knowledge-graph-demo__stage,
+  .knowledge-graph-demo__scene {
+    width: 100%;
+    height: 590px;
+  }
+  .knowledge-graph-demo__routes {
+    top: 12px;
+    height: 566px;
+    padding: 0 32px 0 12px;
+    --kg-edge-fade: 32px;
+  }
+  .knowledge-graph-demo__planet {
+    width: 480px;
+    height: 480px;
+    left: -400px;
+    top: 44px;
+  }
+  .knowledge-graph-demo__orbit {
+    width: 1100px;
+    height: 1100px;
+    left: -1040px;
+    top: -262px;
+  }
+  .knowledge-graph-demo__actions {
+    flex-wrap: wrap;
+  }
+  .knowledge-graph-demo__actions button {
+    white-space: nowrap;
+    min-height: 40px;
+    padding: 7px 12px;
+  }
+  .knowledge-graph-demo__palettes {
+    width: 100%;
+    border: 0;
+    padding: 0;
   }
 }
 </style>

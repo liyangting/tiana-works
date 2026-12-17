@@ -38,12 +38,16 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import cardActiveAmber from './assets/task-card-active-amber.png'
+import cardActiveCream from './assets/task-card-active-cream.png'
 import cardActiveGraphite from './assets/task-card-active-graphite.png'
 import cardDefaultAmber from './assets/task-card-default-amber.png'
+import cardDefaultCream from './assets/task-card-default-cream.png'
 import cardDefaultGraphite from './assets/task-card-default-graphite.png'
 import nodeActiveAmber from './assets/task-node-active-amber.png'
+import nodeActiveCream from './assets/task-node-active-cream.png'
 import nodeActiveGraphite from './assets/task-node-active-graphite.png'
 import nodeDefaultAmber from './assets/task-node-default-amber.png'
+import nodeDefaultCream from './assets/task-node-default-cream.png'
 import nodeDefaultGraphite from './assets/task-node-default-graphite.png'
 import {
   KNOWLEDGE_GRAPH_ACTIVE_ANCHOR_VISIBLE_INDEX,
@@ -171,6 +175,12 @@ interface ThemeTokens {
   nodeActive: string
   /** 卡片悬停时的叠加渐变。 */
   cardHover: string
+  /** 卡片基础投影。 */
+  cardShadow: string
+  /** 默认卡片标题色。 */
+  cardTitle: string
+  /** 默认卡片副标题色。 */
+  cardSubtitle: string
   /** 高亮卡片悬停时的外发光。 */
   activeGlow: string
   /** 高亮卡片标题色。 */
@@ -185,7 +195,7 @@ interface ThemeTokens {
   actionShadow: string
 }
 
-/** 两套内置主题的图片与派生颜色，卡片 PNG 决定质感，颜色变量负责悬停与高亮文字。 */
+/** 三套内置主题的图片与派生颜色，卡片 PNG 决定质感，颜色变量负责悬停与文字。 */
 const THEME_TOKENS: Record<KnowledgeGraphTheme, ThemeTokens> = {
   graphite: {
     cardDefault: cardDefaultGraphite,
@@ -193,11 +203,14 @@ const THEME_TOKENS: Record<KnowledgeGraphTheme, ThemeTokens> = {
     nodeDefault: nodeDefaultGraphite,
     nodeActive: nodeActiveGraphite,
     cardHover: 'linear-gradient(90deg, rgb(120 132 140 / 45%) 0%, rgb(70 78 84 / 16%) 100%)',
+    cardShadow: 'none',
+    cardTitle: '#fff',
+    cardSubtitle: 'rgb(255 255 255 / 60%)',
     activeGlow: '0 0 20px 0 rgb(220 232 230 / 45%)',
     activeTitle: '#14181c',
     activeSubtitle: 'rgb(20 24 28 / 60%)',
     actionBg: 'linear-gradient(90deg, #eef2f1 0%, #d5dedb 100%)',
-    actionFg: '#14181c',
+    actionFg: '#fff',
     actionShadow: 'inset 1px -8px 6px rgb(255 255 255 / 45%)',
   },
   amber: {
@@ -206,12 +219,31 @@ const THEME_TOKENS: Record<KnowledgeGraphTheme, ThemeTokens> = {
     nodeDefault: nodeDefaultAmber,
     nodeActive: nodeActiveAmber,
     cardHover: 'linear-gradient(90deg, rgb(190 130 70 / 45%) 0%, rgb(120 78 40 / 16%) 100%)',
+    cardShadow: 'none',
+    cardTitle: '#fff',
+    cardSubtitle: 'rgb(255 255 255 / 60%)',
     activeGlow: '0 0 20px 0 rgb(255 200 140 / 42%)',
     activeTitle: '#241a10',
     activeSubtitle: 'rgb(36 26 16 / 60%)',
     actionBg: 'linear-gradient(90deg, #c98a4a 0%, #a8712f 100%)',
     actionFg: '#1a1208',
     actionShadow: 'inset 1px -8px 6px rgb(255 220 170 / 28%)',
+  },
+  cream: {
+    cardDefault: cardDefaultCream,
+    cardActive: cardActiveCream,
+    nodeDefault: nodeDefaultCream,
+    nodeActive: nodeActiveCream,
+    cardHover: 'linear-gradient(90deg, rgb(255 251 244 / 98%) 0%, rgb(255 243 226 / 95%) 100%)',
+    cardShadow: '0 10px 26px -18px rgb(90 60 30 / 35%)',
+    cardTitle: '#3a2412',
+    cardSubtitle: 'rgb(58 36 18 / 60%)',
+    activeGlow: '0 0 24px 0 rgb(150 190 235 / 45%)',
+    activeTitle: '#3a2412',
+    activeSubtitle: 'rgb(58 36 18 / 60%)',
+    actionBg: 'linear-gradient(90deg, #8fc0ef 0%, #6aa3dd 100%)',
+    actionFg: '#17324a',
+    actionShadow: 'inset 1px -8px 6px rgb(255 255 255 / 22%)',
   },
 }
 
@@ -224,6 +256,9 @@ const rootStyle = computed(() => ({
   '--kg-node-pending': `url(${themeTokens.value.nodeDefault})`,
   '--kg-node-pending-active': `url(${themeTokens.value.nodeActive})`,
   '--kg-card-hover': themeTokens.value.cardHover,
+  '--kg-card-shadow': themeTokens.value.cardShadow,
+  '--kg-card-title': themeTokens.value.cardTitle,
+  '--kg-card-subtitle': themeTokens.value.cardSubtitle,
   '--kg-active-glow': themeTokens.value.activeGlow,
   '--kg-active-title': themeTokens.value.activeTitle,
   '--kg-active-subtitle': themeTokens.value.activeSubtitle,
@@ -677,6 +712,7 @@ $route-bg-position: no-repeat center center;
 $route-card-radius: 16px;
 
 .knowledge-graph {
+  container-type: inline-size;
   --kg-item-height: 108px;
   --kg-item-gap: 40px;
   /* 顶部/底部滚动渐隐高度，可按容器高度覆盖。 */
@@ -761,6 +797,7 @@ $route-card-radius: 16px;
     border-radius: $route-card-radius;
     background: var(--kg-card-default) $route-bg-position;
     background-size: 100% 100%;
+    box-shadow: var(--kg-card-shadow, none);
     transform: translate3d(0, 0, 0) scale(var(--kg-card-scale, 1));
     transform-origin: left center;
     animation: kg-card-enter 0.56s cubic-bezier(0.2, 0, 0.2, 1) both;
@@ -785,7 +822,7 @@ $route-card-radius: 16px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: rgb(255 255 255 / 60%);
+    color: var(--kg-card-subtitle, rgb(255 255 255 / 60%));
     font-size: 18px;
     font-style: normal;
     font-weight: 400;
@@ -801,7 +838,7 @@ $route-card-radius: 16px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      color: #fff;
+      color: var(--kg-card-title, #fff);
       font-size: 24px;
       font-style: normal;
       font-weight: 500;
@@ -920,6 +957,39 @@ $route-card-radius: 16px;
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* 保留滚动定位依赖的行高和间距，在窄容器内收紧节点与卡片。 */
+@container (max-width: 760px) {
+  .knowledge-graph__item {
+    grid-template-columns: 36px minmax(0, 1fr);
+    column-gap: 8px;
+    .knowledge-graph__sequence {
+      width: 36px;
+      height: 36px;
+    }
+    .knowledge-graph__card {
+      padding: 14px 12px;
+      gap: 8px;
+    }
+    .knowledge-graph__title h3 {
+      font-size: 15px;
+      line-height: 1.4;
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .knowledge-graph__content p {
+      font-size: 12px;
+      margin-top: 6px;
+    }
+    .knowledge-graph__action {
+      width: 66px;
+      height: 40px;
+      font-size: 12px;
+    }
   }
 }
 </style>

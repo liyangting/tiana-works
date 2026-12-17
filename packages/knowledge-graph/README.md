@@ -46,7 +46,7 @@ function handleSelect(item: KnowledgeGraphItem) {
 | `layout`     | `KnowledgeGraphLayout` | 默认弧形锚点   | 弧形轨道配置                        |
 | `showAction` | `boolean`              | `true`         | 是否展示右侧操作按钮                |
 | `emptyText`  | `string`               | `'暂无知识点'` | 空数据提示                          |
-| `theme`      | `'graphite' \| 'amber'` | `'graphite'`   | 内置主题：石墨灰 / 琥珀暖沙         |
+| `theme`      | `'graphite' \| 'amber' \| 'cream'` | `'graphite'`   | 内置主题：石墨灰 / 琥珀暖沙 / 奶杏冰蓝 |
 
 ## Emits
 
@@ -63,7 +63,7 @@ function handleSelect(item: KnowledgeGraphItem) {
 
 ## 样式变量
 
-`theme` 决定卡片、节点与悬停高亮的整套配色，目前内置 `graphite`（石墨灰）与 `amber`（琥珀暖沙）两套，切换时只替换包内资源与派生颜色，不改变布局。
+`theme` 决定卡片、节点、按钮与文字的整套配色，目前内置 `graphite`（石墨灰）、`amber`（琥珀暖沙）与 `cream`（奶杏冰蓝，浅色）三套，切换时只替换包内资源与派生颜色，不改变布局。
 
 `actionText` 可统一或逐条覆盖按钮文案，未传时使用内置默认文案。组件通过根节点注入 `--kg-card-*`、`--kg-node-*` 背景变量，条目上还会写入 `--kg-row-offset`、`--kg-card-scale` 等轨道变量；顶部/底部渐隐高度可用 `--kg-edge-fade` 调整（默认 `72px`）。
 
